@@ -83,18 +83,18 @@ find . -type f -name "*.txt" | while IFS= read -r logfile; do
     sanitized_content=$(echo "$content" | tr -d '\n\r' | cut -c1-200)
 
     # Skip JSON data lines (e.g. SBOM/license check output with package names like "deprecated")
-    if echo "$content" | grep -qE '"(id|name)":\s*"'; then
+    if grep -qE '"(id|name)":\s*"' <<< "$content"; then
       continue
     fi
 
     # Determine the type of issue and output both annotation and count
-    if echo "$content" | grep -qiE '\berror\b'; then
+    if grep -qiE '\berror\b' <<< "$content"; then
       echo "::error file=$job_name,line=$line_num::$sanitized_content"
       echo "error" >> "$results_file"
-    elif echo "$content" | grep -qiE '\bwarning:'; then
+    elif grep -qiE '\bwarning:' <<< "$content"; then
       echo "::warning file=$job_name,line=$line_num::$sanitized_content"
       echo "warning" >> "$results_file"
-    elif echo "$content" | grep -qiE '\bdeprecated\b'; then
+    elif grep -qiE '\bdeprecated\b' <<< "$content"; then
       echo "::warning file=$job_name,line=$line_num::$sanitized_content"
       echo "deprecated" >> "$results_file"
     fi

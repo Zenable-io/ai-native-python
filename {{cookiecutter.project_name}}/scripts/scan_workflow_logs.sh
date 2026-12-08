@@ -83,13 +83,13 @@ find . -type f -name "*.txt" | while IFS= read -r logfile; do
     sanitized_content=$(echo "$content" | tr -d '\n\r' | cut -c1-200)
 
     # Determine the type of issue and output both annotation and count
-    if echo "$content" | grep -qiE '\berror\b'; then
+    if grep -qiE '\berror\b' <<< "$content"; then
       echo "::error file=$job_name,line=$line_num::$sanitized_content"
       echo "error" >> "$results_file"
-    elif echo "$content" | grep -qiE '\bwarning:'; then
+    elif grep -qiE '\bwarning:' <<< "$content"; then
       echo "::warning file=$job_name,line=$line_num::$sanitized_content"
       echo "warning" >> "$results_file"
-    elif echo "$content" | grep -qiE '\bdeprecated\b'; then
+    elif grep -qiE '\bdeprecated\b' <<< "$content"; then
       echo "::warning file=$job_name,line=$line_num::$sanitized_content"
       echo "deprecated" >> "$results_file"
     fi
