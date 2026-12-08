@@ -1,7 +1,7 @@
 [project]
 name = "ai-native-python"
 # Automatically updated by the release task via python-semantic-release (see Taskfile.yml and [tool.semantic_release] below)
-version = "0.4.1"
+version = "0.5.0"
 description = "The AI-Native python paved road generator"
 authors = [
     { name = "Zenable", email = "Python@zenable.io" }
