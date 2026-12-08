@@ -48,6 +48,8 @@ task init  # Installs pre-commit and sets up hooks, alongside setting up other p
 
 For the full list of hooks, see `{{cookiecutter.project_name}}/.pre-commit-config.yaml`
 
+The secret scan uses the installed TruffleHog binary from your `PATH`. It scans the initial commit in a newly generated project and the latest commit once a parent exists.
+
 ### Configuration
 
 Edit `.pre-commit-config.yaml` to customize:

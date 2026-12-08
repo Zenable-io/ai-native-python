@@ -9,6 +9,8 @@ import json
 import os
 import platform as plat
 import re
+import shlex
+import shutil
 import subprocess
 import sys
 from pathlib import Path
@@ -19,6 +21,56 @@ import yaml
 from jinja2 import Template
 
 LOCAL_PLATFORM = f"{plat.system().lower()}/{plat.machine()}"
+
+
+@pytest.mark.unit
+@pytest.mark.skipif(shutil.which("bash") is None, reason="The TruffleHog hook requires Bash")
+@pytest.mark.parametrize("has_parent", [False, True])
+@pytest.mark.parametrize(
+    "config_file",
+    [Path(".pre-commit-config.yaml"), Path("{{cookiecutter.project_name}}/.pre-commit-config.yaml")],
+)
+def test_trufflehog_hook(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    has_parent: bool,
+    config_file: Path,
+) -> None:
+    """Scan the available history using the installed binary."""
+    config = yaml.safe_load(config_file.read_text(encoding="utf-8"))
+    hook = next(hook for source in config["repos"] for hook in source["hooks"] if hook["id"] == "trufflehog")
+
+    project = tmp_path / "project"
+    repo = git.Repo.init(project, initial_branch="main")
+    actor = git.Actor("Test author", "author@example.com")
+    initial = repo.index.commit("Scaffold", author=actor, committer=actor)
+    if has_parent:
+        repo.index.commit("Second commit", author=actor, committer=actor)
+
+    scanner = tmp_path / "trufflehog"
+    scanner.write_text('#!/usr/bin/env bash\nprintf "%s\\n" "$@"\n', encoding="utf-8")
+    scanner.chmod(0o755)
+    monkeypatch.setenv("PATH", str(tmp_path), prepend=os.pathsep)
+
+    result = subprocess.run(
+        shlex.split(hook["entry"]),
+        cwd=project,
+        capture_output=True,
+        text=True,
+        check=True,
+    )
+    command, repository, *options = result.stdout.splitlines()
+    assert command == "git"
+    assert repository.startswith("file://")
+    assert repository.endswith("/project")
+    assert options == [
+        "--branch",
+        "main",
+        f"--since-commit={initial.hexsha if has_parent else ''}",
+        "--no-update",
+        "--no-verification",
+        "--fail",
+    ]
 
 
 def get_config() -> dict:
