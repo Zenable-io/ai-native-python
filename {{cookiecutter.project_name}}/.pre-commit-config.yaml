@@ -2,7 +2,7 @@
 exclude: '^{{ cookiecutter.project_name }}/.*'
 repos:
  - repo: https://github.com/astral-sh/ruff-pre-commit
-   rev: 9026c9127e153371d7a78dfcb0c45ae2046a3d10  # frozen: v0.17.6
+   rev: 38633d9dcfcefeec97cfd6ca7d3466f08dd696d4  # frozen: v0.17.7
    hooks:
      - id: ruff-check
        types_or: [ python, pyi, jupyter ]
@@ -24,7 +24,7 @@ repos:
     - id: end-of-file-fixer
     - id: trailing-whitespace
  - repo: https://github.com/lycheeverse/lychee
-   rev: f10ac2774dac100dfdbf014647487520a8ffe08d  # frozen: nightly
+   rev: c9b8dba1727a48887c93a491323a8e46548417f3  # frozen: nightly
    hooks:
      - id: lychee-docker
        # Keep all other configs in the config file
@@ -59,7 +59,7 @@ repos:
    hooks:
     - id: openapi-spec-validator
  - repo: https://github.com/streetsidesoftware/cspell-cli
-   rev: 30de585c7ffa37640fa93b739f9cb442bbaad235  # frozen: v10.5.0
+   rev: 511d45e2dfb5339e0f29567751f0e5aca69336ae  # frozen: v10.7.0
    hooks:
      - id: cspell
        types: [markdown]
